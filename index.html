@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💕 우리 부부 순자산 계산기 | 해피씨쀼</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root {
+  --coral: #FF6B4D;
+  --coral-soft: #FF8E73;
+  --pink: #E79796;
+  --peach: #FAD9A5;
+  --light-peach: #FFF4E0;
+  --light-pink: #FCEBEB;
+  --cream: #FFFAF3;
+  --dark: #2D2D2D;
+  --gray: #8C8C8C;
+  --gray-light: #BBB;
+  --gray-line: #ECECEC;
+  --input-bg: #FFF;
+  --blue: #3D7DD9;
+  --green: #2A9D5C;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--cream);
+  background-image: 
+    radial-gradient(circle at 10% 0%, rgba(250, 217, 165, 0.25) 0%, transparent 40%),
+    radial-gradient(circle at 90% 100%, rgba(231, 151, 150, 0.18) 0%, transparent 40%);
+  background-attachment: fixed;
+  color: var(--dark);
+  min-height: 100vh;
+  padding: 24px 12px 60px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.container {
+  max-width: 760px;
+  margin: 0 auto;
+  filter: drop-shadow(0 8px 30px rgba(255, 107, 77, 0.08));
+}
+
+/* 헤더 */
+.header {
+  background: linear-gradient(135deg, var(--coral) 0%, var(--pink) 100%);
+  border-radius: 24px 24px 0 0;
+  padding: 36px 24px 30px;
+  text-align: center;
+  color: white;
+  position: relative;
+  overflow: hidden;
+}
+.header::before, .header::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.1);
+}
+.header::before { top: -80px; right: -40px; width: 220px; height: 220px; }
+.header::after { bottom: -90px; left: -30px; width: 180px; height: 180px; background: rgba(255,255,255,0.07); }
+.header h1 {
+  font-family: 'Gowun Batang', serif;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  position: relative;
+  line-height: 1.3;
+}
+.header .subtitle {
+  font-size: 13px;
+  margin-top: 10px;
+  opacity: 0.95;
+  position: relative;
+  font-weight: 500;
+}
+
+/* 메타 바 */
+.meta-bar {
+  background: white;
+  padding: 14px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--gray-line);
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.meta-left {
+  font-size: 12px;
+  color: var(--gray);
+  font-weight: 500;
+}
+.meta-left strong {
+  color: var(--dark);
+  margin-left: 6px;
+  font-weight: 700;
+  font-family: 'Gowun Batang', serif;
+}
+.meta-actions { display: flex; gap: 8px; }
+.btn {
+  background: var(--light-peach);
+  border: none;
+  padding: 9px 16px;
+  border-radius: 100px;
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--coral);
+  cursor: pointer;
+  font-weight: 700;
+  transition: all 0.15s ease;
+  letter-spacing: -0.2px;
+}
+.btn:hover { background: var(--peach); transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn-danger { background: var(--light-pink); color: #B83A3A; }
+.btn-danger:hover { background: #F3CFCF; }
+.btn-primary {
+  background: linear-gradient(135deg, var(--coral), var(--coral-soft));
+  color: white;
+  box-shadow: 0 3px 10px rgba(255, 107, 77, 0.25);
+}
+.btn-primary:hover {
+  background: linear-gradient(135deg, var(--coral-soft), var(--coral));
+  box-shadow: 0 5px 14px rgba(255, 107, 77, 0.35);
+}
+
+/* 캡처 모달 */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(45, 45, 45, 0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 999;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.2s ease;
+}
+.modal-overlay.show { display: flex; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal {
+  background: white;
+  border-radius: 20px;
+  padding: 28px 22px 22px;
+  max-width: 360px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  animation: modalUp 0.25s ease;
+}
+@keyframes modalUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.modal h3 {
+  font-family: 'Gowun Batang', serif;
+  font-size: 18px;
+  margin-bottom: 6px;
+  color: var(--dark);
+}
+.modal p {
+  font-size: 12px;
+  color: var(--gray);
+  margin-bottom: 20px;
+}
+.modal-btn {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  border: none;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-bottom: 8px;
+  transition: all 0.15s;
+  text-align: left;
+  padding-left: 18px;
+}
+.modal-btn.primary {
+  background: linear-gradient(135deg, var(--coral), var(--pink));
+  color: white;
+  box-shadow: 0 4px 12px rgba(255, 107, 77, 0.25);
+}
+.modal-btn.primary:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(255, 107, 77, 0.35); }
+.modal-btn.secondary {
+  background: var(--light-peach);
+  color: var(--coral);
+}
+.modal-btn.secondary:hover { background: var(--peach); }
+.modal-btn .desc {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.85;
+  margin-top: 3px;
+}
+.modal-close {
+  background: none;
+  border: none;
+  color: var(--gray);
+  font-size: 12px;
+  margin-top: 6px;
+  cursor: pointer;
+  padding: 8px;
+  font-family: inherit;
+}
+
+/* 로딩 인디케이터 */
+.loading {
+  position: fixed;
+  inset: 0;
+  background: rgba(255, 250, 243, 0.85);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 1100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 14px;
+}
+.loading.show { display: flex; }
+.spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--light-peach);
+  border-top-color: var(--coral);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text {
+  font-family: 'Gowun Batang', serif;
+  font-size: 14px;
+  color: var(--coral);
+  font-weight: 700;
+}
+
+/* 요약 캡처용 카드 (화면 밖에서 렌더링 후 캡처) */
+.capture-summary {
+  position: fixed;
+  top: -10000px;
+  left: 0;
+  width: 540px;
+  background: var(--cream);
+  background-image: 
+    radial-gradient(circle at 10% 0%, rgba(250, 217, 165, 0.4) 0%, transparent 50%),
+    radial-gradient(circle at 90% 100%, rgba(231, 151, 150, 0.3) 0%, transparent 50%);
+  padding: 36px 32px;
+  font-family: 'Pretendard', sans-serif;
+  border-radius: 24px;
+}
+.capture-summary .cs-brand {
+  font-family: 'Gowun Batang', serif;
+  font-size: 13px;
+  color: var(--coral);
+  letter-spacing: 1.5px;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+.capture-summary .cs-title {
+  font-family: 'Gowun Batang', serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--dark);
+  margin-bottom: 4px;
+  letter-spacing: -0.5px;
+}
+.capture-summary .cs-date {
+  font-size: 12px;
+  color: var(--gray);
+  margin-bottom: 24px;
+}
+.capture-summary .cs-bars {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.capture-summary .cs-bar {
+  background: white;
+  padding: 16px 20px;
+  border-radius: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.capture-summary .cs-bar-label {
+  font-weight: 700;
+  font-size: 14px;
+}
+.capture-summary .cs-bar-value {
+  font-family: 'Gowun Batang', serif;
+  font-weight: 700;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.capture-summary .cs-bar.asset { border-left: 4px solid var(--coral); }
+.capture-summary .cs-bar.asset .cs-bar-label,
+.capture-summary .cs-bar.asset .cs-bar-value { color: var(--coral); }
+.capture-summary .cs-bar.debt { border-left: 4px solid var(--pink); }
+.capture-summary .cs-bar.debt .cs-bar-label,
+.capture-summary .cs-bar.debt .cs-bar-value { color: var(--pink); }
+.capture-summary .cs-result {
+  background: linear-gradient(135deg, #2A2A2A, #424242);
+  color: white;
+  padding: 24px 20px;
+  border-radius: 18px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.capture-summary .cs-result::before {
+  content: '';
+  position: absolute;
+  top: -40%; right: -10%;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(255, 107, 77, 0.2), transparent 70%);
+}
+.capture-summary .cs-result-label {
+  font-family: 'Gowun Batang', serif;
+  font-size: 14px;
+  opacity: 0.85;
+  margin-bottom: 6px;
+  position: relative;
+}
+.capture-summary .cs-result-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin-top: 14px;
+  position: relative;
+}
+.capture-summary .cs-result-cell {
+  background: rgba(255,255,255,0.08);
+  padding: 14px 8px;
+  border-radius: 12px;
+}
+.capture-summary .cs-result-cell.total {
+  background: linear-gradient(135deg, var(--coral), var(--pink));
+}
+.capture-summary .cs-result-name {
+  font-size: 11px;
+  opacity: 0.8;
+  margin-bottom: 4px;
+}
+.capture-summary .cs-result-amt {
+  font-family: 'Gowun Batang', serif;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.capture-summary .cs-footer {
+  text-align: center;
+  margin-top: 22px;
+  font-size: 11px;
+  color: var(--gray);
+}
+.capture-summary .cs-footer strong { color: var(--coral); font-family: 'Gowun Batang', serif; }
+
+/* 섹션 */
+.section {
+  background: white;
+  padding: 26px 20px 22px;
+  border-bottom: 1px solid var(--gray-line);
+}
+.section-title {
+  font-family: 'Gowun Batang', serif;
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 4px;
+  letter-spacing: -0.5px;
+}
+.section-title.asset { color: var(--coral); }
+.section-title.debt { color: var(--pink); }
+.section-title .light {
+  font-size: 13px;
+  color: var(--gray);
+  font-weight: 400;
+  font-family: 'Pretendard', sans-serif;
+}
+.section-sub {
+  font-size: 12px;
+  color: var(--gray);
+  margin-bottom: 22px;
+}
+
+/* 카테고리 */
+.category { margin-bottom: 22px; }
+.category-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--coral);
+  background: var(--light-peach);
+  padding: 9px 14px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  letter-spacing: -0.2px;
+}
+.category.debt-category .category-title {
+  color: var(--pink);
+  background: var(--light-pink);
+}
+
+/* 컬럼 헤더 */
+.row-header {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr 36px;
+  gap: 6px;
+  padding: 4px 4px 6px;
+  font-size: 11px;
+  color: var(--gray);
+  font-weight: 600;
+}
+.row-header div:first-child { padding-left: 12px; }
+.row-header div:not(:first-child):not(:last-child) {
+  text-align: right;
+  padding-right: 12px;
+}
+
+/* 항목 행 */
+.item-row {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr 36px;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 5px;
+  animation: slideIn 0.2s ease;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.item-row input {
+  font-family: inherit;
+  border: 1px solid var(--gray-line);
+  background: var(--input-bg);
+  padding: 9px 11px;
+  border-radius: 8px;
+  font-size: 13px;
+  width: 100%;
+  outline: none;
+  transition: all 0.15s ease;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.item-row input:focus {
+  border-color: var(--coral);
+  background: #FFFCFA;
+  box-shadow: 0 0 0 3px rgba(255, 107, 77, 0.1);
+}
+.item-row input.name-input { color: var(--dark); font-weight: 500; }
+.item-row input.amount-input {
+  text-align: right;
+  color: var(--blue);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.item-row .sum-display {
+  text-align: right;
+  padding: 9px 11px;
+  font-size: 13px;
+  color: var(--green);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.item-row .sum-display.zero { color: var(--gray-light); font-weight: 400; }
+.delete-btn {
+  background: none;
+  border: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  color: var(--gray-light);
+  font-size: 18px;
+  line-height: 1;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.delete-btn:hover { background: var(--light-pink); color: #B83A3A; }
+
+/* 항목 추가 */
+.add-btn {
+  width: 100%;
+  background: transparent;
+  border: 1.5px dashed #DDD;
+  padding: 11px;
+  border-radius: 8px;
+  color: var(--gray);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 6px;
+  transition: all 0.15s;
+}
+.add-btn:hover {
+  border-color: var(--coral);
+  border-style: solid;
+  color: var(--coral);
+  background: var(--light-peach);
+}
+
+/* 소계 */
+.subtotal {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr 36px;
+  gap: 6px;
+  align-items: center;
+  margin-top: 18px;
+  padding: 16px 4px 6px;
+  border-top: 2px solid var(--gray-line);
+}
+.subtotal-label {
+  font-family: 'Gowun Batang', serif;
+  font-weight: 700;
+  font-size: 15px;
+  padding-left: 12px;
+}
+.subtotal-value {
+  text-align: right;
+  font-weight: 700;
+  font-size: 14px;
+  padding-right: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.subtotal-value.zero { color: var(--gray-light); font-weight: 400; }
+.section.asset-section .subtotal-label { color: var(--coral); }
+.section.debt-section .subtotal-label { color: var(--pink); }
+.section.asset-section .subtotal-value { color: var(--coral); }
+.section.debt-section .subtotal-value { color: var(--pink); }
+
+/* 결과 카드 */
+.result-card {
+  background: linear-gradient(135deg, #2A2A2A 0%, #424242 100%);
+  color: white;
+  padding: 32px 22px 30px;
+  border-radius: 0 0 24px 24px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.result-card::before {
+  content: '';
+  position: absolute;
+  top: -50%; right: -10%;
+  width: 280px; height: 280px;
+  background: radial-gradient(circle, rgba(255, 107, 77, 0.15), transparent 70%);
+}
+.result-title {
+  font-family: 'Gowun Batang', serif;
+  font-size: 20px;
+  margin-bottom: 6px;
+  position: relative;
+  letter-spacing: -0.3px;
+}
+.result-subtitle {
+  font-size: 11px;
+  opacity: 0.55;
+  margin-bottom: 22px;
+  position: relative;
+  letter-spacing: 0.5px;
+}
+.result-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  position: relative;
+}
+.result-cell {
+  background: rgba(255,255,255,0.06);
+  padding: 16px 8px 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+.result-label {
+  font-size: 11px;
+  opacity: 0.7;
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+.result-amount {
+  font-size: 15px;
+  font-weight: 700;
+  font-family: 'Gowun Batang', serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.5px;
+}
+.result-cell.total {
+  background: linear-gradient(135deg, var(--coral), var(--pink));
+  border-color: transparent;
+  box-shadow: 0 6px 20px rgba(255, 107, 77, 0.3);
+}
+.result-cell.total .result-label { opacity: 0.95; }
+
+/* 하단 팁 */
+.footer-tip {
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--gray);
+  margin-top: 18px;
+  padding: 0 16px;
+  line-height: 1.8;
+}
+.footer-tip strong { color: var(--coral); font-weight: 700; }
+.brand {
+  text-align: center;
+  font-family: 'Gowun Batang', serif;
+  font-size: 12px;
+  color: var(--gray-light);
+  margin-top: 16px;
+  letter-spacing: 1px;
+}
+
+/* 토스트 */
+.toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--dark);
+  color: white;
+  padding: 12px 22px;
+  border-radius: 100px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+  z-index: 1000;
+  animation: toastFade 1.8s ease forwards;
+  letter-spacing: -0.2px;
+}
+@keyframes toastFade {
+  0% { opacity: 0; transform: translateX(-50%) translateY(10px); }
+  15%, 75% { opacity: 1; transform: translateX(-50%) translateY(0); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(8px); }
+}
+
+/* 모바일 */
+@media (max-width: 540px) {
+  body { padding: 12px 6px 50px; }
+  .header { padding: 30px 18px 26px; border-radius: 20px 20px 0 0; }
+  .header h1 { font-size: 22px; }
+  .header .subtitle { font-size: 12px; }
+  .meta-bar { padding: 12px 14px; }
+  .btn { padding: 8px 13px; font-size: 11px; }
+  .section { padding: 22px 14px 18px; }
+  .section-title { font-size: 19px; }
+  .row-header {
+    font-size: 10px;
+    grid-template-columns: 1.1fr 1fr 1fr 0.95fr 28px;
+    gap: 3px;
+  }
+  .row-header div:first-child { padding-left: 8px; }
+  .row-header div:not(:first-child):not(:last-child) { padding-right: 6px; }
+  .item-row {
+    grid-template-columns: 1.1fr 1fr 1fr 0.95fr 28px;
+    gap: 3px;
+  }
+  .item-row input { font-size: 12px; padding: 8px 7px; border-radius: 6px; }
+  .item-row .sum-display { font-size: 11.5px; padding: 8px 4px; }
+  .subtotal {
+    grid-template-columns: 1.1fr 1fr 1fr 0.95fr 28px;
+    gap: 3px;
+  }
+  .subtotal-label { font-size: 13px; padding-left: 8px; }
+  .subtotal-value { font-size: 12px; padding-right: 6px; }
+  .delete-btn { width: 26px; height: 26px; font-size: 15px; }
+  .result-card { padding: 26px 14px; border-radius: 0 0 20px 20px; }
+  .result-amount { font-size: 13px; }
+  .result-grid { gap: 6px; }
+  .result-cell { padding: 14px 4px 16px; border-radius: 12px; }
+  .result-label { font-size: 10px; }
+}
+
+input::placeholder { color: #CCC; font-weight: 400; }
+input[type="text"] { -webkit-tap-highlight-color: transparent; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="header">
+    <h1>💕 우리 부부 순자산 계산기</h1>
+    <div class="subtitle">각자 채우고, 마지막에 합쳐봐요 ✨</div>
+  </header>
+
+  <div class="meta-bar">
+    <div class="meta-left">📅 작성일 <strong id="date-display"></strong></div>
+    <div class="meta-actions">
+      <button class="btn btn-primary" onclick="openCaptureModal()">📸 이미지</button>
+      <button class="btn" onclick="manualSave()">💾 저장</button>
+      <button class="btn btn-danger" onclick="resetData()">🔄 초기화</button>
+    </div>
+  </div>
+
+  <section class="section asset-section">
+    <div class="section-title asset">🟢 자산 <span class="light">( 가진 것 )</span></div>
+    <div class="section-sub">현재 시점에서 가지고 있는 모든 것</div>
+    <div id="asset-categories"></div>
+    <div class="subtotal">
+      <div class="subtotal-label">🟢 총 자산</div>
+      <div class="subtotal-value zero" id="asset-husband">-</div>
+      <div class="subtotal-value zero" id="asset-wife">-</div>
+      <div class="subtotal-value zero" id="asset-total">-</div>
+      <div></div>
+    </div>
+  </section>
+
+  <section class="section debt-section">
+    <div class="section-title debt">🔴 부채 <span class="light">( 갚을 것 )</span></div>
+    <div class="section-sub">아직 남아있는 모든 빚</div>
+    <div id="debt-categories"></div>
+    <div class="subtotal">
+      <div class="subtotal-label">🔴 총 부채</div>
+      <div class="subtotal-value zero" id="debt-husband">-</div>
+      <div class="subtotal-value zero" id="debt-wife">-</div>
+      <div class="subtotal-value zero" id="debt-total">-</div>
+      <div></div>
+    </div>
+  </section>
+
+  <div class="result-card">
+    <div class="result-title">💎 우리 부부 순자산</div>
+    <div class="result-subtitle">자산 − 부채</div>
+    <div class="result-grid">
+      <div class="result-cell">
+        <div class="result-label">남편 💙</div>
+        <div class="result-amount" id="net-husband">-</div>
+      </div>
+      <div class="result-cell">
+        <div class="result-label">아내 💗</div>
+        <div class="result-amount" id="net-wife">-</div>
+      </div>
+      <div class="result-cell total">
+        <div class="result-label">합계 💕</div>
+        <div class="result-amount" id="net-total">-</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-tip">
+    💡 입력값은 <strong>이 브라우저에 자동 저장</strong>돼요 (개인정보 안전)<br>
+    공동명의는 절반씩 또는 본인 부담 비율로 나눠 적으면 OK!<br>
+    3개월에 한 번씩 같이 업데이트하면 부부총회 자료로 딱이에요 :)
+  </div>
+  <div class="brand">— 해피씨쀼 —</div>
+</div>
+
+<!-- 캡처 옵션 모달 -->
+<div class="modal-overlay" id="captureModal" onclick="if(event.target===this)closeCaptureModal()">
+  <div class="modal">
+    <h3>📸 이미지로 저장</h3>
+    <p>어떤 걸 저장할까요?</p>
+    <button class="modal-btn primary" onclick="captureSummary()">
+      💎 결과 요약 카드
+      <span class="desc">자산·부채·순자산만 깔끔하게 (공유용)</span>
+    </button>
+    <button class="modal-btn secondary" onclick="captureFull()">
+      📋 전체 캡처
+      <span class="desc">모든 입력 내역 포함 (개인 보관용)</span>
+    </button>
+    <button class="modal-close" onclick="closeCaptureModal()">취소</button>
+  </div>
+</div>
+
+<!-- 로딩 -->
+<div class="loading" id="loading">
+  <div class="spinner"></div>
+  <div class="loading-text">이미지 만드는 중...</div>
+</div>
+
+<!-- 요약 캡처용 카드 (화면 밖에서 렌더링) -->
+<div class="capture-summary" id="captureSummary">
+  <div class="cs-brand">— 해피씨쀼 —</div>
+  <div class="cs-title">💕 우리 부부 순자산</div>
+  <div class="cs-date" id="cs-date"></div>
+  <div class="cs-bars">
+    <div class="cs-bar asset">
+      <div class="cs-bar-label">🟢 총 자산</div>
+      <div class="cs-bar-value" id="cs-asset">-</div>
+    </div>
+    <div class="cs-bar debt">
+      <div class="cs-bar-label">🔴 총 부채</div>
+      <div class="cs-bar-value" id="cs-debt">-</div>
+    </div>
+  </div>
+  <div class="cs-result">
+    <div class="cs-result-label">💎 순자산 ( 자산 − 부채 )</div>
+    <div class="cs-result-grid">
+      <div class="cs-result-cell">
+        <div class="cs-result-name">남편 💙</div>
+        <div class="cs-result-amt" id="cs-net-h">-</div>
+      </div>
+      <div class="cs-result-cell">
+        <div class="cs-result-name">아내 💗</div>
+        <div class="cs-result-amt" id="cs-net-w">-</div>
+      </div>
+      <div class="cs-result-cell total">
+        <div class="cs-result-name">합계 💕</div>
+        <div class="cs-result-amt" id="cs-net-t">-</div>
+      </div>
+    </div>
+  </div>
+  <div class="cs-footer">
+    함께 채우고, 함께 성장하는 <strong>해피씨쀼</strong>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'happyc_couple_networth_v1';
+
+const assetCategories = [
+  { id: 'cash', title: '💰 현금 / 예적금', items: ['입출금 통장', '적금', '예금', 'CMA / 파킹통장'] },
+  { id: 'invest', title: '📈 투자자산', items: ['주식 / ETF', '펀드', '가상자산 (코인)', '연금저축 / IRP', 'ISA 계좌'] },
+  { id: 'realestate', title: '🏠 부동산 / 보증금', items: ['자가 주택 (시세)', '전월세 보증금', '기타 부동산'] },
+  { id: 'otherAsset', title: '🚗 기타 자산', items: ['자동차 (중고시세)', '기타'] },
+];
+const debtCategories = [
+  { id: 'homeLoan', title: '🏦 주택 관련 대출', items: ['주택담보대출', '전세자금대출'] },
+  { id: 'otherLoan', title: '💳 기타 대출', items: ['신용대출', '마이너스통장 (사용액)', '카드 할부 / 미결제 잔액', '기타 부채'] },
+];
+
+let data = { assets: {}, debts: {} };
+
+function initData() {
+  data = { assets: {}, debts: {} };
+  assetCategories.forEach(cat => {
+    data.assets[cat.id] = cat.items.map(name => ({ name, husband: 0, wife: 0 }));
+  });
+  debtCategories.forEach(cat => {
+    data.debts[cat.id] = cat.items.map(name => ({ name, husband: 0, wife: 0 }));
+  });
+}
+
+function loadData() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && parsed.assets && parsed.debts) {
+        data = parsed;
+        // 누락된 카테고리 보강
+        assetCategories.forEach(c => { if (!data.assets[c.id]) data.assets[c.id] = []; });
+        debtCategories.forEach(c => { if (!data.debts[c.id]) data.debts[c.id] = []; });
+        return true;
+      }
+    }
+  } catch (e) {}
+  return false;
+}
+
+function saveData() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+}
+function manualSave() { saveData(); toast('💾 저장 완료!'); }
+function resetData() {
+  if (!confirm('모든 입력값을 초기화할까요?')) return;
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  initData();
+  render();
+  toast('🔄 초기화 완료');
+}
+
+function toast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 1800);
+}
+
+function formatKRW(n) {
+  if (!n || isNaN(n)) return '-';
+  const sign = n < 0 ? '−' : '';
+  return sign + Math.abs(n).toLocaleString('ko-KR') + '원';
+}
+function parseAmount(str) {
+  if (!str) return 0;
+  const cleaned = str.toString().replace(/[^0-9-]/g, '');
+  return parseInt(cleaned) || 0;
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function render() {
+  renderSection('asset-categories', assetCategories, 'assets');
+  renderSection('debt-categories', debtCategories, 'debts');
+  recalculate();
+}
+
+function renderSection(containerId, categories, dataKey) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  categories.forEach(cat => {
+    const catDiv = document.createElement('div');
+    catDiv.className = 'category' + (dataKey === 'debts' ? ' debt-category' : '');
+    catDiv.innerHTML = `
+      <div class="category-title">${cat.title}</div>
+      <div class="row-header">
+        <div>항목</div><div>남편 💙</div><div>아내 💗</div><div>합계</div><div></div>
+      </div>
+      <div class="items" data-cat="${cat.id}" data-key="${dataKey}"></div>
+      <button class="add-btn" onclick="addItem('${dataKey}','${cat.id}')">+ 항목 추가</button>
+    `;
+    container.appendChild(catDiv);
+    const itemsDiv = catDiv.querySelector('.items');
+    (data[dataKey][cat.id] || []).forEach((item, idx) => {
+      itemsDiv.appendChild(buildItemRow(dataKey, cat.id, idx, item));
+    });
+  });
+}
+
+function buildItemRow(dataKey, catId, idx, item) {
+  const row = document.createElement('div');
+  row.className = 'item-row';
+  const sum = (item.husband || 0) + (item.wife || 0);
+  row.innerHTML = `
+    <input type="text" class="name-input" value="${escapeHtml(item.name)}" placeholder="항목명"
+      oninput="updateName('${dataKey}','${catId}',${idx},this.value)">
+    <input type="text" class="amount-input" inputmode="numeric"
+      value="${item.husband ? item.husband.toLocaleString('ko-KR') : ''}" placeholder="0"
+      oninput="updateAmount('${dataKey}','${catId}',${idx},'husband',this)"
+      onblur="formatInput(this)" onfocus="this.select()">
+    <input type="text" class="amount-input" inputmode="numeric"
+      value="${item.wife ? item.wife.toLocaleString('ko-KR') : ''}" placeholder="0"
+      oninput="updateAmount('${dataKey}','${catId}',${idx},'wife',this)"
+      onblur="formatInput(this)" onfocus="this.select()">
+    <div class="sum-display ${sum === 0 ? 'zero' : ''}">${formatKRW(sum)}</div>
+    <button class="delete-btn" onclick="deleteItem('${dataKey}','${catId}',${idx})" title="삭제">×</button>
+  `;
+  return row;
+}
+
+function updateName(dataKey, catId, idx, value) {
+  data[dataKey][catId][idx].name = value;
+  saveData();
+}
+function updateAmount(dataKey, catId, idx, who, inputEl) {
+  const num = parseAmount(inputEl.value);
+  data[dataKey][catId][idx][who] = num;
+  const row = inputEl.closest('.item-row');
+  const sumEl = row.querySelector('.sum-display');
+  const item = data[dataKey][catId][idx];
+  const sum = (item.husband || 0) + (item.wife || 0);
+  sumEl.textContent = formatKRW(sum);
+  sumEl.classList.toggle('zero', sum === 0);
+  recalculate();
+  saveData();
+}
+function formatInput(inputEl) {
+  const num = parseAmount(inputEl.value);
+  inputEl.value = num ? num.toLocaleString('ko-KR') : '';
+}
+function addItem(dataKey, catId) {
+  data[dataKey][catId].push({ name: '', husband: 0, wife: 0 });
+  render();
+  saveData();
+  setTimeout(() => {
+    const itemsDiv = document.querySelector(`.items[data-cat="${catId}"][data-key="${dataKey}"]`);
+    if (itemsDiv) {
+      const inputs = itemsDiv.querySelectorAll('.name-input');
+      if (inputs.length) inputs[inputs.length - 1].focus();
+    }
+  }, 50);
+}
+function deleteItem(dataKey, catId, idx) {
+  data[dataKey][catId].splice(idx, 1);
+  render();
+  saveData();
+}
+
+function setVal(id, n) {
+  const el = document.getElementById(id);
+  el.textContent = formatKRW(n);
+  el.classList.toggle('zero', !n);
+}
+function recalculate() {
+  let aH=0, aW=0, dH=0, dW=0;
+  Object.values(data.assets).forEach(items => items.forEach(it => { aH+=it.husband||0; aW+=it.wife||0; }));
+  Object.values(data.debts).forEach(items => items.forEach(it => { dH+=it.husband||0; dW+=it.wife||0; }));
+  setVal('asset-husband', aH);
+  setVal('asset-wife', aW);
+  setVal('asset-total', aH+aW);
+  setVal('debt-husband', dH);
+  setVal('debt-wife', dW);
+  setVal('debt-total', dH+dW);
+  setVal('net-husband', aH-dH);
+  setVal('net-wife', aW-dW);
+  setVal('net-total', (aH+aW)-(dH+dW));
+}
+
+// 초기화
+const today = new Date();
+document.getElementById('date-display').textContent =
+  `${today.getFullYear()}. ${String(today.getMonth()+1).padStart(2,'0')}. ${String(today.getDate()).padStart(2,'0')}`;
+if (!loadData()) initData();
+render();
+
+// ============ 이미지 캡처 ============
+function openCaptureModal() {
+  document.getElementById('captureModal').classList.add('show');
+}
+function closeCaptureModal() {
+  document.getElementById('captureModal').classList.remove('show');
+}
+function showLoading() { document.getElementById('loading').classList.add('show'); }
+function hideLoading() { document.getElementById('loading').classList.remove('show'); }
+
+function getDateStr() {
+  const d = new Date();
+  return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function downloadCanvas(canvas, filename) {
+  canvas.toBlob(blob => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 100);
+  }, 'image/png');
+}
+
+// 전체 캡처
+async function captureFull() {
+  closeCaptureModal();
+  showLoading();
+  const metaActions = document.querySelector('.meta-actions');
+  metaActions.style.visibility = 'hidden';
+  try {
+    await new Promise(r => setTimeout(r, 100));
+    const target = document.querySelector('.container');
+    const canvas = await html2canvas(target, {
+      scale: 2,
+      backgroundColor: '#FFFAF3',
+      useCORS: true,
+      logging: false,
+    });
+    downloadCanvas(canvas, `우리부부_순자산_전체_${getDateStr()}.png`);
+    toast('📸 저장 완료!');
+  } catch (e) {
+    toast('이미지 저장 실패');
+    console.error(e);
+  } finally {
+    metaActions.style.visibility = '';
+    hideLoading();
+  }
+}
+
+// 결과 요약 캡처
+async function captureSummary() {
+  closeCaptureModal();
+  showLoading();
+  // 요약 카드에 현재 데이터 채우기
+  document.getElementById('cs-date').textContent =
+    document.getElementById('date-display').textContent + ' 기준';
+  document.getElementById('cs-asset').textContent =
+    document.getElementById('asset-total').textContent;
+  document.getElementById('cs-debt').textContent =
+    document.getElementById('debt-total').textContent;
+  document.getElementById('cs-net-h').textContent =
+    document.getElementById('net-husband').textContent;
+  document.getElementById('cs-net-w').textContent =
+    document.getElementById('net-wife').textContent;
+  document.getElementById('cs-net-t').textContent =
+    document.getElementById('net-total').textContent;
+
+  try {
+    await new Promise(r => setTimeout(r, 100));
+    const target = document.getElementById('captureSummary');
+    const canvas = await html2canvas(target, {
+      scale: 2.5,
+      backgroundColor: null,
+      useCORS: true,
+      logging: false,
+    });
+    downloadCanvas(canvas, `우리부부_순자산_요약_${getDateStr()}.png`);
+    toast('📸 저장 완료!');
+  } catch (e) {
+    toast('이미지 저장 실패');
+    console.error(e);
+  } finally {
+    hideLoading();
+  }
+}
+
+// ESC로 모달 닫기
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeCaptureModal();
+});
+</script>
+</body>
+</html>
